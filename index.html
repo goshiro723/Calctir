@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CalcTIR">
+<meta name="theme-color" content="#24509a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Calculadora TIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #eef1f5;
+    --surface: #ffffff;
+    --surface2: #f4f7fa;
+    --border: #dde3ec;
+    --border2: #c8d2e0;
+    --navy: #1a3a6b;
+    --navy2: #24509a;
+    --teal: #2ab4c0;
+    --teal2: #1d9daa;
+    --teal-light: #e8f7f9;
+    --teal-mid: rgba(42,180,192,0.15);
+    --text: #1a3a6b;
+    --muted: #7a90b0;
+    --negative: #e03a52;
+    --positive: #2ab4c0;
+    --shadow: 0 2px 12px rgba(26,58,107,0.08), 0 1px 3px rgba(26,58,107,0.05);
+    --shadow-lg: 0 6px 24px rgba(26,58,107,0.12), 0 2px 6px rgba(26,58,107,0.06);
+    --radius: 16px;
+    --sans: 'Nunito', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+    overflow-x: hidden;
+  }
+
+  /* Top bar like the app */
+  .topbar {
+    width: 100%;
+    background: var(--navy2);
+    padding: 20px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: -12px;
+  }
+
+  .topbar-greeting {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .topbar-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .topbar-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 540px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: none;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+  }
+
+  /* Flow blocks */
+  .flow-blocks { display: flex; flex-direction: column; }
+
+  .flow-block {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    animation: slideIn 0.18s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .flow-block:focus-within {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(42,180,192,0.12);
+  }
+
+  .flow-block.is-initial {
+    border-color: #f0c4ca;
+    background: #fff8f9;
+  }
+
+  .flow-block.is-initial:focus-within {
+    border-color: #e03a52;
+    box-shadow: 0 0 0 3px rgba(224,58,82,0.1);
+  }
+
+  .flow-connector {
+    display: flex; align-items: center; justify-content: center;
+    height: 16px; position: relative;
+  }
+  .flow-connector::before {
+    content: '';
+    position: absolute; left: 28px;
+    top: 0; bottom: 0; width: 1.5px;
+    background: var(--border2);
+  }
+  .flow-connector span {
+    background: var(--bg); padding: 0 4px;
+    position: relative; z-index: 1; margin-left: 28px;
+    font-size: 9px; color: var(--muted); font-weight: 700;
+  }
+
+  .block-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-family: var(--sans); font-weight: 800;
+    flex-shrink: 0; letter-spacing: 0; text-align: center; line-height: 1;
+  }
+  .block-icon.inv {
+    background: #fce8eb;
+    color: var(--negative);
+    border: 1.5px solid #f5c0c8;
+  }
+  .block-icon.flow-icon {
+    background: var(--teal-light);
+    color: var(--teal);
+    border: 1.5px solid rgba(42,180,192,0.3);
+  }
+
+  .block-fields { display: flex; flex-direction: column; gap: 6px; }
+
+  .block-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .block-input-row { display: flex; align-items: center; gap: 5px; }
+
+  .currency-sym {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .block-input {
+    background: transparent; border: none;
+    border-bottom: 2px solid var(--border2);
+    color: var(--navy); font-family: var(--sans); font-size: 18px;
+    font-weight: 700;
+    padding: 2px 0; outline: none; width: 100%; transition: border-color 0.15s;
+  }
+  .block-input:focus { border-bottom-color: var(--teal); }
+  .block-input.neg { color: var(--negative); }
+  .block-input.pos { color: var(--teal2); }
+
+  /* Reps inline */
+  .reps-inline { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .reps-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .reps-row { display: flex; align-items: center; gap: 6px; }
+
+  .reps-btn {
+    width: 24px; height: 24px;
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: 6px; color: var(--navy2); cursor: pointer;
+    font-size: 15px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s; font-family: var(--sans); font-weight: 700; flex-shrink: 0;
+  }
+  .reps-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+
+  .reps-value { font-family: var(--sans); font-weight: 800; font-size: 15px; min-width: 24px; text-align: center; color: var(--navy); }
+
+  /* Right col */
+  .block-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 2px; }
+  .period-range {
+    font-size: 9px; font-weight: 700; color: var(--teal2);
+    background: var(--teal-light);
+    border-radius: 20px; padding: 3px 9px; white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .flow-block.is-initial .period-range {
+    color: var(--negative); background: #fce8eb;
+  }
+  .delete-btn {
+    background: none; border: none; color: var(--border2); cursor: pointer;
+    font-size: 16px; width: 26px; height: 26px; display: flex; align-items: center;
+    justify-content: center; border-radius: 6px; transition: all 0.12s;
+  }
+  .delete-btn:hover { color: var(--negative); background: #fce8eb; }
+
+  /* Add button */
+  .add-block-btn {
+    width: 100%; padding: 13px;
+    background: transparent;
+    border: 2px dashed var(--border2);
+    border-radius: 12px; color: var(--muted);
+    font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: 0.3px;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 12px;
+  }
+  .add-block-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+
+  /* Settings */
+  .settings-row { display: flex; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1.5px solid var(--border); }
+  .field-group { flex: 1; }
+  .field-group label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .field-group input {
+    width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--navy); font-family: var(--sans);
+    font-size: 14px; font-weight: 600; padding: 9px 12px; outline: none; transition: all 0.15s;
+  }
+  .field-group input:focus { border-color: var(--teal); background: var(--teal-light); }
+
+  /* Actions */
+  .actions { display: flex; gap: 10px; margin-top: 18px; }
+  .btn { padding: 13px 20px; border-radius: 12px; font-family: var(--sans); font-weight: 800; font-size: 14px; cursor: pointer; transition: all 0.2s; border: none; letter-spacing: 0.2px; }
+  .btn-primary { background: var(--teal); color: #fff; flex: 1; }
+  .btn-primary:hover { background: var(--teal2); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(42,180,192,0.35); }
+  .btn-primary:active { transform: none; box-shadow: none; }
+  .btn-ghost { background: var(--surface2); color: var(--muted); border: 1.5px solid var(--border); font-size: 13px; }
+  .btn-ghost:hover { color: var(--navy); border-color: var(--border2); background: var(--border); }
+
+  .error-msg {
+    background: #fce8eb; border: 1.5px solid #f5c0c8;
+    border-radius: 10px; color: var(--negative); font-size: 13px; font-weight: 600;
+    padding: 10px 14px; margin-top: 10px; display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* ===== RESULT PANEL ===== */
+  .result-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    display: none;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .result-panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--navy2));
+  }
+
+  .result-panel.show { display: block; }
+
+  .result-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 18px;
+  }
+
+  .rates-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+  }
+
+  .rate-item {
+    padding: 0 16px;
+    border-right: 1.5px solid var(--border);
+  }
+  .rate-item:first-child { padding-left: 0; }
+  .rate-item:last-child { border-right: none; }
+
+  .rate-label {
+    font-size: 9px; font-weight: 800; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+
+  .rate-value {
+    font-family: var(--sans); font-weight: 800;
+    font-size: 26px; letter-spacing: -0.5px; line-height: 1;
+  }
+
+  .rate-value.positive { color: var(--teal2); }
+  .rate-value.negative { color: var(--negative); }
+
+  .rate-desc {
+    font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 5px; line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .rates-grid { grid-template-columns: 1fr; gap: 16px; }
+    .rate-item { padding: 0; border-right: none; border-bottom: 1.5px solid var(--border); padding-bottom: 16px; }
+    .rate-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .block-right .period-range { display: none; }
+    .topbar { padding: 16px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-greeting">Herramienta financiera</div>
+    <div class="topbar-title">Calculadora TIR</div>
+    <div class="topbar-sub">Períodos mensuales</div>
+  </div>
+
+<div class="container" style="padding-top: 20px;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Flujo de Fondos</span>
+      <span id="periodSummary" style="font-size:11px; font-weight:700; color:var(--muted);">0 meses</span>
+    </div>
+
+    <div class="flow-blocks" id="flowBlocks"></div>
+
+    <button class="add-block-btn" onclick="addBlock()">
+      <span style="font-size:18px; font-weight:300;">+</span> Agregar flujo
+    </button>
+
+    <div class="settings-row">
+      <div class="field-group" style="max-width:120px;">
+        <label>Moneda</label>
+        <input type="text" id="currencyInput" value="$" maxlength="4" placeholder="$">
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="calcular()">▶ Calcular TIR</button>
+      <button class="btn btn-ghost" onclick="loadExample()">Ejemplo</button>
+      <button class="btn btn-ghost" onclick="resetAll()">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- Results (below) -->
+  <div class="result-panel" id="resultPanel">
+    <div class="result-title">Resultado</div>
+    <div class="rates-grid">
+      <div class="rate-item">
+        <div class="rate-label">TIR Mensual</div>
+        <div class="rate-value" id="tirMensual">—</div>
+        <div class="rate-desc">Tasa interna de<br>retorno por mes</div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-label">TNA</div>
+        <div class="rate-value" id="tirTNA">—</div>
+        <div class="rate-desc">Tasa nominal<br>anual (×12)</div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-label">TEA</div>
+        <div class="rate-value" id="tirTEA">—</div>
+        <div class="rate-desc">Tasa efectiva<br>anual compuesta</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let blocks = [];
+
+function getCurrency() {
+  return document.getElementById('currencyInput').value || '$';
+}
+
+function expandFlows() {
+  const arr = [];
+  blocks.forEach(b => {
+    const n = b.isInitial ? 1 : Math.max(1, b.reps || 1);
+    for (let i = 0; i < n; i++) arr.push(b.amount || 0);
+  });
+  return arr;
+}
+
+function getPeriodRange(idx) {
+  let start = 0;
+  for (let i = 0; i < idx; i++) {
+    start += blocks[i].isInitial ? 1 : Math.max(1, blocks[i].reps || 1);
+  }
+  const b = blocks[idx];
+  if (b.isInitial) return 'Mes 0';
+  const n = Math.max(1, b.reps || 1);
+  const end = start + n - 1;
+  return n === 1 ? `Mes ${start}` : `Mes ${start}–${end}`;
+}
+
+function formatThousands(n) {
+  if (n === null || n === undefined || n === '' || isNaN(n)) return '';
+  const abs = Math.abs(n);
+  const formatted = abs % 1 === 0
+    ? Math.abs(Math.round(abs)).toLocaleString('es-AR')
+    : abs.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (n < 0 ? '-' : '') + formatted;
+}
+
+// Format while typing: keep minus, add dot separators to integer part only
+function formatLive(raw) {
+  if (!raw || raw === '-') return raw; // let user type minus first
+  const isNeg = raw.startsWith('-');
+  // Remove all non-digit/comma chars (except leading minus already handled)
+  const stripped = raw.replace(/[^0-9,]/g, '');
+  const parts = stripped.split(',');
+  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const decPart = parts.length > 1 ? ',' + parts[1] : '';
+  return (isNeg ? '-' : '') + intPart + decPart;
+}
+
+function parseFormatted(str) {
+  // Remove thousands separators (dots in es-AR) and convert comma decimal
+  if (!str && str !== 0) return 0;
+  const clean = String(str).replace(/\./g, '').replace(',', '.');
+  return parseFloat(clean) || 0;
+}
+
+function renderBlocks() {
+  const container = document.getElementById('flowBlocks');
+  const cur = getCurrency();
+  container.innerHTML = '';
+
+  blocks.forEach((b, i) => {
+    const isNeg = (b.amount || 0) < 0;
+    const isPos = (b.amount || 0) > 0;
+    const range = getPeriodRange(i);
+
+    const el = document.createElement('div');
+    el.className = 'flow-block' + (b.isInitial ? ' is-initial' : '');
+
+    // Icon
+    const iconEl = document.createElement('div');
+    iconEl.className = 'block-icon ' + (b.isInitial ? 'inv' : 'flow-icon');
+    iconEl.textContent = b.isInitial ? 'M0' : `×${b.reps}`;
+
+    // Fields: label + amount input (+ reps row for non-initial)
+    const fieldsEl = document.createElement('div');
+    fieldsEl.className = 'block-fields';
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'block-label';
+    labelEl.textContent = b.isInitial ? 'Inversión inicial' : `Flujo ${i}`;
+
+    const inputRow = document.createElement('div');
+    inputRow.className = 'block-input-row';
+    const curSym = document.createElement('span');
+    curSym.className = 'currency-sym';
+    curSym.textContent = cur;
+
+    // Use text input for thousands formatting
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.inputMode = 'numeric';
+    inp.className = 'block-input' + (isNeg ? ' neg' : isPos ? ' pos' : '');
+    inp.id = `amtInput_${i}`;
+    inp.value = b.amount !== 0 ? formatThousands(b.amount) : '';
+    inp.placeholder = b.isInitial ? '-' : '0';
+
+    inp.addEventListener('input', function() {
+      const pos = this.selectionStart;
+      const oldLen = this.value.length;
+
+      let raw = this.value;
+
+      // For initial block: always force negative sign
+      if (b.isInitial) {
+        // Strip any existing minus, then re-add it
+        raw = '-' + raw.replace(/-/g, '');
+        // If user only typed '-' or nothing, keep placeholder behavior
+      }
+
+      const isNegative = raw.startsWith('-');
+      const digitsOnly = raw.replace(/[^0-9,]/g, '').replace(/\./g, '').replace(',', '.');
+      const num = parseFloat((isNegative ? '-' : '') + digitsOnly);
+      blocks[i].amount = isNaN(num) ? 0 : num;
+
+      const formatted = formatLive(raw);
+      this.value = formatted;
+
+      const newLen = this.value.length;
+      const diff = newLen - oldLen;
+      this.setSelectionRange(Math.max(0, pos + diff), Math.max(0, pos + diff));
+
+      const v = blocks[i].amount;
+      this.className = 'block-input' + (v < 0 ? ' neg' : v > 0 ? ' pos' : '');
+      updateSummary();
+    });
+
+    inp.addEventListener('blur', function() {
+      const v = blocks[i].amount;
+      // For initial block: if there's a value show it negative, if empty show nothing (placeholder shows -)
+      this.value = v !== 0 ? formatThousands(b.isInitial ? -Math.abs(v) : v) : '';
+      blocks[i].amount = b.isInitial && v !== 0 ? -Math.abs(v) : v;
+      this.className = 'block-input' + (blocks[i].amount < 0 ? ' neg' : blocks[i].amount > 0 ? ' pos' : '');
+    });
+
+    inputRow.appendChild(curSym);
+    inputRow.appendChild(inp);
+    fieldsEl.appendChild(labelEl);
+    fieldsEl.appendChild(inputRow);
+
+    // Reps as second row inside fields (only for non-initial)
+    if (!b.isInitial) {
+      const repsInline = document.createElement('div');
+      repsInline.className = 'reps-inline';
+
+      const rLabel = document.createElement('span');
+      rLabel.className = 'reps-label';
+      rLabel.textContent = 'Meses:';
+
+      const rRow = document.createElement('div');
+      rRow.className = 'reps-row';
+
+      const btnMinus = document.createElement('button');
+      btnMinus.className = 'reps-btn';
+      btnMinus.textContent = '−';
+      btnMinus.addEventListener('click', () => changeReps(i, -1));
+
+      const rVal = document.createElement('div');
+      rVal.className = 'reps-value';
+      rVal.id = `repsVal_${i}`;
+      rVal.textContent = b.reps;
+
+      const btnPlus = document.createElement('button');
+      btnPlus.className = 'reps-btn';
+      btnPlus.textContent = '+';
+      btnPlus.addEventListener('click', () => changeReps(i, +1));
+
+      rRow.appendChild(btnMinus);
+      rRow.appendChild(rVal);
+      rRow.appendChild(btnPlus);
+
+      repsInline.appendChild(rLabel);
+      repsInline.appendChild(rRow);
+      fieldsEl.appendChild(repsInline);
+    }
+
+    // Right: badge + delete
+    const rightEl = document.createElement('div');
+    rightEl.className = 'block-right';
+    const rangeBadge = document.createElement('div');
+    rangeBadge.className = 'period-range';
+    rangeBadge.textContent = range;
+    rightEl.appendChild(rangeBadge);
+    if (!b.isInitial) {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-btn';
+      delBtn.title = 'Eliminar';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => deleteBlock(i));
+      rightEl.appendChild(delBtn);
+    }
+
+    el.appendChild(iconEl);
+    el.appendChild(fieldsEl);
+    el.appendChild(rightEl);
+    container.appendChild(el);
+
+    if (i < blocks.length - 1) {
+      const conn = document.createElement('div');
+      conn.className = 'flow-connector';
+      conn.innerHTML = '<span>↓</span>';
+      container.appendChild(conn);
+    }
+  });
+
+  updateSummary();
+}
+
+function changeReps(i, delta) {
+  blocks[i].reps = Math.max(1, (blocks[i].reps || 1) + delta);
+  renderBlocks();
+}
+
+function deleteBlock(i) {
+  blocks.splice(i, 1);
+  renderBlocks();
+}
+
+function addBlock() {
+  blocks.push({ amount: 0, reps: 1, isInitial: false });
+  renderBlocks();
+  setTimeout(() => {
+    const inp = document.getElementById(`amtInput_${blocks.length - 1}`);
+    if (inp) inp.focus();
+  }, 60);
+}
+
+function updateSummary() {
+  const flows = expandFlows();
+  const months = flows.length - 1;
+  document.getElementById('periodSummary').textContent = `${months} mes${months !== 1 ? 'es' : ''}`;
+}
+
+// --- Math ---
+function calcVAN(flows, tasa) {
+  return flows.reduce((acc, f, t) => acc + f / Math.pow(1 + tasa, t), 0);
+}
+
+function calcTIR(flows, precision = 1e-12, maxIter = 2000) {
+  let lo = -0.9999, hi = 50.0;
+  if (calcVAN(flows, lo) * calcVAN(flows, hi) > 0) {
+    lo = -0.9999; hi = -0.0001;
+    if (calcVAN(flows, lo) * calcVAN(flows, hi) > 0) return null;
+  }
+  for (let k = 0; k < maxIter; k++) {
+    const mid = (lo + hi) / 2;
+    const vm = calcVAN(flows, mid);
+    if (Math.abs(vm) < precision || (hi - lo) / 2 < precision) return mid;
+    if (calcVAN(flows, lo) * vm < 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function fmtPct(v) {
+  return (v * 100).toFixed(2) + '%';
+}
+
+function calcular() {
+  const errEl = document.getElementById('errorMsg');
+  const flows = expandFlows();
+
+  if (!flows.slice(1).some(f => f > 0) || !flows.some(f => f < 0)) {
+    errEl.textContent = 'El flujo debe tener al menos una inversión negativa y un retorno positivo.';
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const tirMensual = calcTIR(flows);
+
+  if (tirMensual === null) {
+    errEl.textContent = 'No se pudo calcular la TIR. Revisá los valores ingresados.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  // TNA = TIR mensual × 12
+  const tna = tirMensual * 12;
+
+  // TEA = (1 + TIR mensual)^12 - 1
+  const tea = Math.pow(1 + tirMensual, 12) - 1;
+
+  const colorClass = tirMensual >= 0 ? 'positive' : 'negative';
+
+  document.getElementById('tirMensual').textContent = fmtPct(tirMensual);
+  document.getElementById('tirMensual').className = 'rate-value ' + colorClass;
+
+  document.getElementById('tirTNA').textContent = fmtPct(tna);
+  document.getElementById('tirTNA').className = 'rate-value ' + colorClass;
+
+  document.getElementById('tirTEA').textContent = fmtPct(tea);
+  document.getElementById('tirTEA').className = 'rate-value ' + colorClass;
+
+  document.getElementById('resultPanel').classList.add('show');
+
+  // Scroll to result
+  setTimeout(() => {
+    document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+}
+
+function resetAll() {
+  blocks = [
+    { amount: 0, reps: 1, isInitial: true },
+    { amount: 0, reps: 1, isInitial: false }
+  ];
+  renderBlocks();
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function loadExample() {
+  blocks = [
+    { amount: -200000, reps: 1,  isInitial: true },
+    { amount:   25000, reps: 12, isInitial: false },
+  ];
+  renderBlocks();
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('currencyInput').addEventListener('input', renderBlocks);
+  resetAll();
+});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
